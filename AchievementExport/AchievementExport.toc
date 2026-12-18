@@ -1,0 +1,13 @@
+## Interface: 120100, 120105, 120107
+## Title: Achievement Export
+## Title-zhCN: 成就导出
+## Notes: Export achievements (completed, incomplete with criteria progress, holiday) and statistics, with diff against last export.
+## Notes-zhCN: 导出个人成就（已完成/未完成/节日，含条件进度与上次对比）和统计数据。只读，不做自动操作。
+## Author: Werther
+## Version: 1.2.0
+## SavedVariables: AchievementExportDB, AchievementExportOptions
+
+Locale.lua
+Collect.lua
+Output.lua
+UI.lua
