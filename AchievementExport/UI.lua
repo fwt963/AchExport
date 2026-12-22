@@ -1,7 +1,7 @@
 local ADDON, ns = ...
 local L = ns.L
 
-local frame, status, bar, copyFrame
+local frame, status, bar, copyFrame, startBtn
 
 local PAGE_ROWS = 800   -- 每页行数，避免文本框过大卡顿
 
@@ -56,6 +56,9 @@ end
 
 local function showCopy(which)
   if not ns.state.completed then status:SetText(L.NO_DATA); return end
+  if which == "statistics" and not (ns.state.stats and #ns.state.stats > 0) then
+    status:SetText(L.NO_STATS); return
+  end
   copyFrame = copyFrame or makeCopyFrame()
   copyFrame.show(which, 1)
 end
@@ -65,7 +68,15 @@ local function opts()
   return AchievementExportOptions
 end
 
+local function setStartBtn(running)
+  if startBtn then startBtn:SetText(running and L.BTN_CANCEL or L.BTN_START) end
+end
+
 local function start()
+  if ns.state.running then
+    ns.CancelScan()
+    return
+  end
   local ok = ns.StartScan(opts().stats,
     function(pos, total, paused)
       if paused then status:SetText(L.PAUSED); return end
@@ -73,6 +84,7 @@ local function start()
       status:SetText(string.format(L.SCANNING, pos, total, math.floor(pos / math.max(total, 1) * 100)))
     end,
     function(nDone, nTodo, nStat)
+      setStartBtn(false)
       local hadBase, nNew = ns.state.base ~= nil, 0
       for _, a in ipairs(ns.state.completed) do if a.new ~= "" then nNew = nNew + 1 end end
       ns.SaveDB()
@@ -80,8 +92,12 @@ local function start()
       if hadBase then text = text .. " " .. string.format(L.NEW_SINCE, nNew) end
       status:SetText(text)
       print("|cff33ff99[" .. L.TITLE .. "]|r " .. text)
+    end,
+    function()
+      setStartBtn(false)
+      status:SetText(L.CANCELLED)
     end)
-  if not ok then status:SetText(L.BUSY) end
+  if ok then setStartBtn(true) else status:SetText(L.BUSY) end
 end
 
 local function button(parent, text, x, onClick)
@@ -93,17 +109,17 @@ end
 
 local function makeFrame()
   local f = CreateFrame("Frame", "AchievementExportFrame", UIParent, "BasicFrameTemplateWithInset")
-  f:SetSize(440, 170); f:SetPoint("CENTER")
+  f:SetSize(546, 170); f:SetPoint("CENTER")
   f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
   f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
   tinsert(UISpecialFrames, "AchievementExportFrame")
   local t = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   t:SetPoint("TOP", 0, -5); t:SetText(L.TITLE)
   status = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-  status:SetPoint("TOPLEFT", 16, -36); status:SetWidth(408); status:SetJustifyH("LEFT")
+  status:SetPoint("TOPLEFT", 16, -36); status:SetWidth(514); status:SetJustifyH("LEFT")
   status:SetText(L.READY)
   bar = CreateFrame("StatusBar", nil, f)
-  bar:SetPoint("TOPLEFT", 16, -82); bar:SetSize(408, 12)
+  bar:SetPoint("TOPLEFT", 16, -82); bar:SetSize(514, 12)
   bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
   bar:SetStatusBarColor(0.2, 0.8, 0.4); bar:SetMinMaxValues(0, 1); bar:SetValue(0)
   local chk = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
@@ -112,10 +128,11 @@ local function makeFrame()
   chk:SetScript("OnClick", function(self) opts().stats = self:GetChecked() and true or false end)
   local cl = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   cl:SetPoint("LEFT", chk, "RIGHT", 2, 0); cl:SetText(L.CHK_STATS)
-  button(f, L.BTN_START, 14, start)
+  startBtn = button(f, L.BTN_START, 14, start)
   button(f, L.BTN_COPY_C, 120, function() showCopy("completed") end)
   button(f, L.BTN_COPY_I, 226, function() showCopy("incomplete") end)
   button(f, L.BTN_COPY_E, 332, function() showCopy("events") end)
+  button(f, L.BTN_COPY_S, 438, function() showCopy("statistics") end)
   f:Hide()
   return f
 end
@@ -127,6 +144,7 @@ SlashCmdList.ACHIEVEMENTEXPORT = function(msg)
   frame = frame or makeFrame()
   frame:Show()
   if msg == "导出" or msg == "export" then start()
+  elseif msg == "取消" or msg == "cancel" then ns.CancelScan()
   elseif msg == "复制" or msg == "copy" then showCopy("incomplete")
   elseif msg == "节日" or msg == "events" then showCopy("events")
   elseif msg == "统计" or msg == "stats" then showCopy("statistics")

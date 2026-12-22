@@ -1,7 +1,45 @@
 local ADDON, ns = ...
-ns.L = {
+
+-- English is the fallback; zhCN/zhTW clients get the Chinese table.
+local en = {
+  TITLE        = "Achievement Export",
+  BTN_START    = "Start Export",
+  BTN_CANCEL   = "Cancel",
+  BTN_COPY_C   = "Copy: Done",
+  BTN_COPY_I   = "Copy: To Do",
+  BTN_COPY_E   = "Copy: Events",
+  BTN_COPY_S   = "Copy: Stats",
+  CHK_STATS    = "Also export statistics",
+  READY        = "Ready. Click \"Start Export\". Best done in a city, out of combat.",
+  SCANNING     = "Reading... %d / %d (%d%%)",
+  PAUSED       = "In combat: paused, will resume automatically.",
+  CANCELLED    = "Export cancelled.",
+  DONE         = "Done: %d completed, %d incomplete, %d statistics. Use a Copy button to paste into Excel, or /reload and drop the saved file into tools\\转Excel.html.",
+  NEW_SINCE    = "%d newly completed since last export.",
+  BUSY         = "Export already running, please wait.",
+  NO_DATA      = "No export data yet. Click \"Start Export\" first.",
+  NO_STATS     = "No statistics in this export. Tick \"Also export statistics\" and export again.",
+  COPY_TIP     = "All selected: press Ctrl+C, then click a blank cell in column A in Excel and press Ctrl+V. Columns split automatically.",
+  PAGE         = "Page %d / %d (rows %d-%d of %d)",
+  PAGE_TIP     = "Paged copy: page 2 onward has no header row; paste it right below the previous page.",
+  BTN_PREV     = "Previous",
+  BTN_NEXT     = "Next",
+  TAG_NORMAL   = "Normal",
+  TAG_FOS      = "Feat of Strength",
+  TAG_LEGACY   = "Legacy",
+  TAG_EVENT    = "World Event",
+  YES          = "Yes",
+  NO           = "No",
+  HEAD_DONE    = "AchievementID,Type,Category,Name,Points,CompletedDate,NewThisTime,EarnedBy,WarbandShared,Reward,Description",
+  HEAD_TODO    = "AchievementID,Type,Category,Name,Points,Completion%,ProgressChange,CriteriaDone,CriteriaTotal,WarbandShared,Reward,Description,CriteriaProgress",
+  HEAD_STAT    = "StatisticID,Category,Name,Value",
+  HELP         = "Usage: /cj opens the window; /cj export starts; /cj copy copies incomplete; /cj events copies world events; /cj stats copies statistics.",
+}
+
+local zh = {
   TITLE        = "成就导出",
   BTN_START    = "开始导出",
+  BTN_CANCEL   = "取消导出",
   BTN_COPY_C   = "复制：已完成",
   BTN_COPY_I   = "复制：未完成",
   BTN_COPY_E   = "复制：节日",
@@ -10,10 +48,12 @@ ns.L = {
   READY        = "就绪。点击“开始导出”。建议在主城、非战斗状态下进行。",
   SCANNING     = "正在读取……%d / %d（%d%%）",
   PAUSED       = "进入战斗，已暂停，脱战后自动继续。",
+  CANCELLED    = "导出已取消。",
   DONE         = "完成：已完成 %d 个，未完成 %d 个，统计 %d 条。可点“复制”粘到 Excel；或 /reload 后把存档拖进 tools\\转Excel.html。",
   NEW_SINCE    = "比上次导出新增完成 %d 个。",
   BUSY         = "导出正在进行中，请稍候。",
   NO_DATA      = "还没有导出数据，请先点击“开始导出”。",
+  NO_STATS     = "本次导出没有统计数据。勾选“同时导出统计数据”后重新导出。",
   COPY_TIP     = "已全选：直接按 Ctrl+C，到 Excel 里点 A 列空白格按 Ctrl+V，会自动分列。",
   PAGE         = "第 %d / %d 页（第 %d-%d 行，共 %d 行）",
   PAGE_TIP     = "分页复制：第 2 页起没有表头，粘贴到上一页末尾的下一行即可。",
@@ -26,7 +66,10 @@ ns.L = {
   YES          = "是",
   NO           = "否",
   HEAD_DONE    = "成就ID,类型,分类,名称,点数,完成日期,本次新增,完成角色,战团共享,奖励,描述",
-  HEAD_TODO    = "成就ID,类型,分类,名称,点数,完成度,进度变化,已完成条件,条件总数,战团共享,奖励,描述,条件进度",
+  HEAD_TODO    = "成就ID,类型,分类,名称,点数,完成度%,进度变化,已完成条件,条件总数,战团共享,奖励,描述,条件进度",
   HEAD_STAT    = "统计ID,分类,名称,数值",
   HELP         = "用法：/cj 打开窗口；/cj 导出 开始导出；/cj 复制 复制未完成；/cj 节日 复制节日成就；/cj 统计 复制统计。",
 }
+
+local locale = GetLocale and GetLocale() or "enUS"
+ns.L = (locale == "zhCN" or locale == "zhTW") and zh or en
