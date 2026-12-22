@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lua 语法与静态检查
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lua5.1 luarocks
+          sudo luarocks install luacheck
+          for f in AchievementExport/*.lua; do luac5.1 -p "$f"; done
+          luacheck AchievementExport/
+      - name: Python 转换工具测试
+        run: |
+          pip install openpyxl
+          python -m unittest discover -s tests -v
+      - name: 浏览器转换工具测试
+        run: node tests/test_html.js
