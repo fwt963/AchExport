@@ -1,4 +1,4 @@
-local ADDON, ns = ...
+local _, ns = ...
 local L = ns.L
 
 -- Excel 公式注入防护：以 = + - @ 开头的文本粘贴/导入时会被当公式执行
@@ -35,7 +35,7 @@ end
 function ns.BuildRows(which)
   local cached = rowCache[which]
   if cached then return cached.head, cached.rows end
-  local st, rows, head = ns.state, {}, nil
+  local st, rows, head = ns.state, {}
   if which == "completed" then
     head = L.HEAD_DONE
     table.sort(st.completed, function(a, b)

@@ -10,5 +10,5 @@ read_globals = {
   "GetAchievementCriteriaInfo", "GetStatistic", "GetTotalAchievementPoints",
   "GetRealmName", "UnitFullName", "InCombatLockdown", "CreateFrame",
   "UIParent", "UISpecialFrames", "tinsert", "strtrim", "bit", "C_Timer",
-  "debugprofilestop", "date",
+  "debugprofilestop", "date", "ChatFontNormal",
 }
